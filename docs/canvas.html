@@ -375,6 +375,58 @@ footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin
   .sw-legend{padding-inline:20px}
   .branches{margin:12px 20px 14px}
 }
+/* Slide export: same compact layout as print (one clean sheet, no scrolling grid),
+   at a fixed width so the PNG drops into the Discovery deck's persona/journey placeholders at the right shape. */
+body[data-export="slides"] .sw{width:1400px;box-shadow:none;font-size:11px}
+body[data-export="slides"] .sw-head{padding:12px 18px 10px;gap:10px 18px;border-bottom-width:4px}
+body[data-export="slides"] .sw-title{grid-column:1 / span 8;font-size:26px}
+body[data-export="slides"] .sw-side{grid-column:9 / -1}
+body[data-export="slides"] .ph-head .sw-title{font-size:26px}
+body[data-export="slides"] .ph-head .ph{grid-column:1 / span 3}
+body[data-export="slides"] .ph-head .sw-kicker,body[data-export="slides"] .ph-head .sw-title,body[data-export="slides"] .ph-head .sw-side{grid-column:4 / -1}
+body[data-export="slides"] .ph-tiles .t svg{stroke-width:2}
+body[data-export="slides"] .sw-side{font-size:10.5px;gap:6px}
+body[data-export="slides"] .sw-label{margin-bottom:6px;font-size:9.5px}
+body[data-export="slides"] .sw ul{gap:4px}
+body[data-export="slides"] .sw-body{padding:10px 18px 12px;gap:10px 14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+body[data-export="slides"] .c6{grid-column:span 6}
+body[data-export="slides"] .c8{grid-column:span 8}
+body[data-export="slides"] .c4{grid-column:span 4}
+body[data-export="slides"] .c7{grid-column:span 7}
+body[data-export="slides"] .c5{grid-column:span 5}
+body[data-export="slides"] .sw-body .c4.wide{grid-column:span 4}
+body[data-export="slides"] .sw-review{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-export="slides"] .tug{grid-template-columns:minmax(0,1fr) 3px minmax(0,1fr);gap:0 16px}
+body[data-export="slides"] .tug::before{display:block}
+body[data-export="slides"] .tug .pull{grid-column:1;text-align:right}
+body[data-export="slides"] .tug .push{grid-column:3;text-align:left}
+body[data-export="slides"] .tug .pull h3{justify-content:flex-end;flex-direction:row}
+body[data-export="slides"] .sec.field{padding:10px 12px 12px}
+body[data-export="slides"] .sec.field li{font-size:11.5px}
+body[data-export="slides"] .sec.quiet{font-size:10.5px}
+body[data-export="slides"] .voice{padding-left:52px}
+body[data-export="slides"] .voice::before{font-size:96px;top:-18px}
+body[data-export="slides"] .voice blockquote{font-size:20px}
+body[data-export="slides"] .voice ul{font-size:11px;margin-top:8px}
+body[data-export="slides"] .moment{padding:10px 12px}
+body[data-export="slides"] .moment p{font-size:12.5px}
+body[data-export="slides"] .moment .sw-label{padding-bottom:8px}
+body[data-export="slides"] .sec.big li{font-size:13px;padding-bottom:5px}
+body[data-export="slides"] .tug{padding-top:8px;gap:0 16px}
+body[data-export="slides"] .tug li{font-size:11.5px}
+body[data-export="slides"] .tug h3 b{font-size:20px}
+body[data-export="slides"] .sw-review{padding:8px 18px 10px}
+body[data-export="slides"] .sw-review div{gap:10px}
+body[data-export="slides"] .jscroll{overflow:visible;padding-top:10px}
+body[data-export="slides"] .jgrid{grid-template-columns:96px repeat(var(--n),minmax(0,1fr))!important;min-width:0!important;padding-right:0}
+body[data-export="slides"] .lane{position:static;padding-left:20px;font-size:9px}
+body[data-export="slides"] .lane.emo{position:relative}
+body[data-export="slides"] .note{font-size:11px}
+body[data-export="slides"] .stagehead b{font-size:22px}
+body[data-export="slides"] .stagehead strong{font-size:12px}
+body[data-export="slides"] .feel svg{width:100%;height:auto}
+body[data-export="slides"] .sw-legend{padding-inline:20px}
+body[data-export="slides"] .branches{margin:12px 20px 14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -966,6 +1018,7 @@ async function savePng(kind,btn){
   const st=document.getElementById('status-'+kind), cards=[...document.querySelectorAll('#out-'+kind+' article.sw')];
   if(!cards.length){ st.textContent='Nothing to export yet. Paste the Ethnographer’s text above first.'; return; }
   const label=btn.textContent; btn.disabled=true; btn.textContent='Preparing…'; st.textContent='';
+  document.body.dataset.export='slides';
   try{
     const h=await loadH2I(); await document.fonts.ready;
     for(const [i,card] of cards.entries()){
@@ -974,9 +1027,9 @@ async function savePng(kind,btn){
       a.download=(kind==='profile'?'persona-':'journey-')+(slug(card.querySelector('.sw-title')?.textContent)||String(i+1).padStart(2,'0'))+'.png';
       document.body.appendChild(a); a.click(); a.remove();
     }
-    st.textContent=cards.length>1?`${cards.length} PNG files downloaded, one per persona. If your browser asks, allow multiple downloads.`:'PNG downloaded.';
+    st.textContent=cards.length>1?`${cards.length} slide-ready PNGs downloaded, one per persona. Drop each into the matching slide in the Discovery deck template.`:'Slide-ready PNG downloaded. Drop it into the Discovery deck template.';
   }catch(err){ st.textContent='The PNG could not be made here (it needs an internet connection). Use Print or save PDF instead.'; }
-  finally{ btn.disabled=false; btn.textContent=label; }
+  finally{ delete document.body.dataset.export; btn.disabled=false; btn.textContent=label; }
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
